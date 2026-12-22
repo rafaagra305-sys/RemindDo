@@ -1,0 +1,31 @@
+@props(['tasks' => [], 'now' => null])
+
+@php
+    $now = $now ? \Illuminate\Support\Carbon::parse($now) : now();
+@endphp
+
+<section {{ $attributes->merge(['class' => 'card border-0 shadow-sm']) }}>
+    <div class="card-header bg-white">
+        <h2 class="h6 fw-bold mb-0">Tugas Mendesak Hari Ini</h2>
+    </div>
+
+    <ul class="list-group list-group-flush">
+        @forelse ($tasks as $task)
+            @php
+                $deadline = \Illuminate\Support\Carbon::parse(data_get($task, 'deadline'));
+                $overdue = $deadline->lessThan($now);
+            @endphp
+            <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                <div>
+                    <div class="fw-semibold">{{ data_get($task, 'title') }}</div>
+                    <div class="small {{ $overdue ? 'text-danger' : 'text-muted' }}">
+                        {{ $overdue ? 'Terlambat' : 'Hari ini' }} · {{ $deadline->format('d M Y, H:i') }}
+                    </div>
+                </div>
+                <x-urgency-badge :level="data_get($task, 'urgency_level')" />
+            </li>
+        @empty
+            <li class="list-group-item small text-muted">Tidak ada tugas mendesak.</li>
+        @endforelse
+    </ul>
+</section>

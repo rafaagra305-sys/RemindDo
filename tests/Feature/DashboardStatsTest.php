@@ -23,7 +23,7 @@ class DashboardStatsTest extends TestCase
             $table->id();
             $table->unsignedBigInteger('user_id');
             $table->string('judul');
-            $table->string('status')->default('To Do');
+            $table->string('status')->default('todo');
             $table->string('urgency_level')->default('medium');
             $table->dateTime('deadline')->nullable();
         });
@@ -51,16 +51,16 @@ class DashboardStatsTest extends TestCase
 
         $this->taskQuery()->insert([
             // overdue: belum selesai dan deadline sudah lewat
-            ['user_id' => 1, 'judul' => 'a', 'status' => 'To Do',       'urgency_level' => 'high',   'deadline' => '2026-12-19 08:00:00'],
-            ['user_id' => 1, 'judul' => 'b', 'status' => 'In Progress', 'urgency_level' => 'high',   'deadline' => '2026-12-20 09:59:00'],
+            ['user_id' => 1, 'judul' => 'a', 'status' => 'todo',       'urgency_level' => 'high',   'deadline' => '2026-12-19 08:00:00'],
+            ['user_id' => 1, 'judul' => 'b', 'status' => 'in_progress', 'urgency_level' => 'high',   'deadline' => '2026-12-20 09:59:00'],
             // selesai walau deadline lewat: bukan overdue
-            ['user_id' => 1, 'judul' => 'c', 'status' => 'Done',        'urgency_level' => 'medium', 'deadline' => '2026-12-18 08:00:00'],
+            ['user_id' => 1, 'judul' => 'c', 'status' => 'done',        'urgency_level' => 'medium', 'deadline' => '2026-12-18 08:00:00'],
             // belum lewat deadline
-            ['user_id' => 1, 'judul' => 'd', 'status' => 'To Do',       'urgency_level' => 'low',    'deadline' => '2026-12-25 08:00:00'],
+            ['user_id' => 1, 'judul' => 'd', 'status' => 'todo',       'urgency_level' => 'low',    'deadline' => '2026-12-25 08:00:00'],
             // tanpa deadline
-            ['user_id' => 1, 'judul' => 'e', 'status' => 'To Do',       'urgency_level' => 'medium', 'deadline' => null],
+            ['user_id' => 1, 'judul' => 'e', 'status' => 'todo',       'urgency_level' => 'medium', 'deadline' => null],
             // milik user lain: tidak boleh ikut dihitung
-            ['user_id' => 2, 'judul' => 'f', 'status' => 'To Do',       'urgency_level' => 'low',    'deadline' => '2026-12-01 08:00:00'],
+            ['user_id' => 2, 'judul' => 'f', 'status' => 'todo',       'urgency_level' => 'low',    'deadline' => '2026-12-01 08:00:00'],
         ]);
 
         $stats = (new DashboardStats())->summary($this->taskQuery()->where('user_id', 1), $now);
@@ -85,5 +85,22 @@ class DashboardStatsTest extends TestCase
             'overdue' => 0,
             'per_urgensi' => ['high' => 0, 'medium' => 0, 'low' => 0],
         ], $stats);
+    }
+
+    public function test_tugas_mendesak_hanya_hari_ini_atau_overdue_yang_belum_selesai(): void
+    {
+        $now = Carbon::parse('2026-12-20 10:00:00');
+
+        $this->taskQuery()->insert([
+            ['user_id' => 1, 'judul' => 'kemarin',     'status' => 'todo', 'urgency_level' => 'low',    'deadline' => '2026-12-19 08:00:00'],
+            ['user_id' => 1, 'judul' => 'nanti-malam', 'status' => 'todo', 'urgency_level' => 'high',   'deadline' => '2026-12-20 21:00:00'],
+            ['user_id' => 1, 'judul' => 'sudah-done',  'status' => 'done',  'urgency_level' => 'high',   'deadline' => '2026-12-20 12:00:00'],
+            ['user_id' => 1, 'judul' => 'besok',       'status' => 'todo', 'urgency_level' => 'medium', 'deadline' => '2026-12-21 08:00:00'],
+            ['user_id' => 1, 'judul' => 'tanpa-deadline', 'status' => 'todo', 'urgency_level' => 'high', 'deadline' => null],
+        ]);
+
+        $judul = (new DashboardStats())->urgentTasks($this->taskQuery(), $now)->pluck('judul')->all();
+
+        $this->assertSame(['kemarin', 'nanti-malam'], $judul);
     }
 }
