@@ -11,18 +11,18 @@ class UrgencyComponentsTest extends TestCase
     {
         $this->blade('<x-urgency-badge level="high" />')
             ->assertSee('Tinggi')
-            ->assertSee('bg-red-100', false);
+            ->assertSee('text-bg-danger', false);
 
         $this->blade('<x-urgency-badge :level="$level" />', ['level' => UrgencyLevel::Low])
             ->assertSee('Rendah')
-            ->assertSee('bg-green-100', false);
+            ->assertSee('text-bg-success', false);
     }
 
     public function test_badge_tanpa_level_tampil_sedang(): void
     {
         $this->blade('<x-urgency-badge />')
             ->assertSee('Sedang')
-            ->assertSee('bg-yellow-100', false);
+            ->assertSee('text-bg-warning', false);
     }
 
     public function test_dropdown_berisi_tiga_pilihan_dan_menandai_yang_dipilih(): void
