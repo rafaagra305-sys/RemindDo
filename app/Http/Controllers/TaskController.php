@@ -9,32 +9,38 @@ use Illuminate\Support\Facades\Auth;
 class TaskController extends Controller
 {
     public function index(Request $request)
-        {
-            $query = Task::where('user_id', Auth::id());
+    {
+        $query = Task::where('user_id', Auth::id());
 
-            if ($request->filled('search')) {
-                $search = $request->search;
-                $query->where(function ($q) use ($search) {
-                    $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
-                });
-            }
-
-            if ($request->filled('urgency') && in_array($request->urgency, ['low', 'medium', 'high'])) {
-                $query->where('urgency_level', $request->urgency);
-            }
-
-            if ($request->filled('status') && in_array($request->status, ['todo', 'in_progress', 'done'])) {
-                $query->where('status', $request->status);
-            }
-
-            $tasks = $query
-                ->orderByRaw("FIELD(status, 'todo', 'in_progress', 'done')")
-                ->orderBy('deadline', 'asc')
-                ->get();
-
-            return view('tasks.index', compact('tasks'));
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                ->orWhere('description', 'like', "%{$search}%");
+            });
         }
+
+        if ($request->filled('urgency') && in_array($request->urgency, ['low', 'medium', 'high'])) {
+            $query->where('urgency_level', $request->urgency);
+        }
+
+        if ($request->filled('status') && in_array($request->status, ['todo', 'in_progress', 'done'])) {
+            $query->where('status', $request->status);
+        }
+
+        $sort = $request->get('sort', 'default');
+        match ($sort) {
+            'deadline_asc'  => $query->orderBy('deadline', 'asc'),
+            'deadline_desc' => $query->orderBy('deadline', 'desc'),
+            'urgency_desc'  => $query->orderByRaw("FIELD(urgency_level, 'high', 'medium', 'low')")->orderBy('deadline', 'asc'),
+            'newest' => $query->orderBy('created_at', 'desc'),
+            default         => $query->orderByRaw("FIELD(status, 'todo', 'in_progress', 'done')")->orderBy('deadline', 'asc'),
+        };
+
+        $tasks = $query->get();
+
+        return view('tasks.index', compact('tasks'));
+    }
 
     public function create()
     {

@@ -11,11 +11,11 @@
 <form action="{{ route('tasks.index') }}" method="GET" class="card border-0 shadow-sm mb-3">
     <div class="card-body py-3">
         <div class="row g-2 align-items-center">
-            <div class="col-md-5">
+            <div class="col-md-3">
                 <input type="text" name="search" value="{{ request('search') }}"
-                    class="form-control form-control-sm" placeholder="Cari judul atau deskripsi tugas...">
+                    class="form-control form-control-sm" placeholder="Cari tugas...">
             </div>
-            <div class="col-sm-6 col-md-2">
+            <div class="col-6 col-md-2">
                 <select name="urgency" class="form-select form-select-sm">
                     <option value="">Semua Urgensi</option>
                     <option value="high" {{ request('urgency') === 'high' ? 'selected' : '' }}>High</option>
@@ -23,7 +23,7 @@
                     <option value="low" {{ request('urgency') === 'low' ? 'selected' : '' }}>Low</option>
                 </select>
             </div>
-            <div class="col-sm-6 col-md-2">
+            <div class="col-6 col-md-2">
                 <select name="status" class="form-select form-select-sm">
                     <option value="">Semua Status</option>
                     <option value="todo" {{ request('status') === 'todo' ? 'selected' : '' }}>To Do</option>
@@ -31,8 +31,17 @@
                     <option value="done" {{ request('status') === 'done' ? 'selected' : '' }}>Done</option>
                 </select>
             </div>
-            <div class="col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filter</button>
+            <div class="col-md-3">
+                <select name="sort" class="form-select form-select-sm">
+                    <option value="default" {{ request('sort', 'default') === 'default' ? 'selected' : '' }}>Urut: Default (Status & Deadline)</option>
+                    <option value="deadline_asc" {{ request('sort') === 'deadline_asc' ? 'selected' : '' }}>Deadline Terdekat</option>
+                    <option value="deadline_desc" {{ request('sort') === 'deadline_desc' ? 'selected' : '' }}>Deadline Terlama</option>
+                    <option value="urgency_desc" {{ request('sort') === 'urgency_desc' ? 'selected' : '' }}>Urgensi Tertinggi</option>
+                    <option value="newest" {{ request('sort') === 'newest' ? 'selected' : '' }}>Terbaru Dibuat</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Terapkan</button>
                 <a href="{{ route('tasks.index') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
             </div>
         </div>
@@ -89,7 +98,22 @@
                                     <span class="badge {{ $badgeClass }} text-uppercase">{{ $task->urgency_level }}</span>
                                 </td>
                                 <td class="small">
-                                    {{ $task->deadline ? $task->deadline->format('d M Y H:i') : '-' }}
+                                    @if ($task->deadline)
+                                        @php
+                                            $isOverdue = !$isDone && $task->deadline->isPast();
+                                            $isToday = !$isDone && $task->deadline->isToday();
+                                        @endphp
+                                        <div class="{{ $isOverdue ? 'text-danger fw-semibold' : '' }}">
+                                            {{ $task->deadline->format('d M Y H:i') }}
+                                        </div>
+                                        @if ($isOverdue)
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Terlambat</span>
+                                        @elseif ($isToday)
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Hari Ini</span>
+                                        @endif
+                                    @else
+                                        -
+                                    @endif
                                 </td>
                                 <td class="text-end pe-3">
                                     <a href="{{ route('tasks.edit', $task) }}" class="btn btn-outline-secondary btn-sm">Edit</a>
