@@ -11,30 +11,33 @@
     });
 @endphp
 
-<div {{ $attributes->merge(['class' => 'grid gap-4 md:grid-cols-3']) }}>
+<div {{ $attributes->merge(['class' => 'row g-3']) }}>
     @foreach (\App\Enums\UrgencyLevel::cases() as $level)
         @php($items = $grouped->get($level->value, collect()))
 
-        <section aria-labelledby="urgency-col-{{ $level->value }}" class="rounded-lg bg-gray-50 p-3">
-            <h3 id="urgency-col-{{ $level->value }}" class="mb-3 flex items-center justify-between">
-                <x-urgency-badge :level="$level" />
-                <span class="text-xs text-gray-500">{{ $items->count() }} tugas</span>
-            </h3>
+        <div class="col-md-4">
+            <section aria-labelledby="urgency-col-{{ $level->value }}" class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h3 id="urgency-col-{{ $level->value }}" class="h6 mb-0"><x-urgency-badge :level="$level" /></h3>
+                    <span class="small text-muted">{{ $items->count() }} tugas</span>
+                </div>
 
-            <ul class="space-y-2">
-                @forelse ($items as $task)
-                    <li class="rounded-md bg-white p-3 shadow-sm ring-1 ring-gray-200">
-                        <p class="text-sm font-medium text-gray-900">{{ data_get($task, 'judul') }}</p>
-                        @if (data_get($task, 'deadline'))
-                            <p class="mt-1 text-xs text-gray-500">
-                                Deadline: {{ \Illuminate\Support\Carbon::parse(data_get($task, 'deadline'))->format('d M Y, H:i') }}
-                            </p>
-                        @endif
-                    </li>
-                @empty
-                    <li class="text-xs text-gray-400">Tidak ada tugas.</li>
-                @endforelse
-            </ul>
-        </section>
+                <ul class="list-group list-group-flush">
+                    @forelse ($items as $task)
+                        @php($isDone = data_get($task, 'status') === 'done')
+                        <li class="list-group-item">
+                            <div class="fw-semibold {{ $isDone ? 'text-decoration-line-through text-muted' : '' }}">{{ data_get($task, 'title') }}</div>
+                            @if (data_get($task, 'deadline'))
+                                <div class="small text-muted">
+                                    Deadline: {{ \Illuminate\Support\Carbon::parse(data_get($task, 'deadline'))->format('d M Y, H:i') }}
+                                </div>
+                            @endif
+                        </li>
+                    @empty
+                        <li class="list-group-item small text-muted">Tidak ada tugas.</li>
+                    @endforelse
+                </ul>
+            </section>
+        </div>
     @endforeach
 </div>

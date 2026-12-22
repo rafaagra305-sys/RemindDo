@@ -9,9 +9,9 @@ class UrgencyBoardTest extends TestCase
     public function test_board_mengelompokkan_tugas_per_urgensi(): void
     {
         $tasks = [
-            ['judul' => 'Laporan praktikum', 'urgency_level' => 'high', 'deadline' => '2026-12-21 08:00:00'],
-            ['judul' => 'Baca jurnal', 'urgency_level' => 'low', 'deadline' => null],
-            ['judul' => 'Revisi BPMN', 'urgency_level' => 'high', 'deadline' => '2026-12-22 08:00:00'],
+            ['title' => 'Laporan praktikum', 'urgency_level' => 'high', 'deadline' => '2026-12-21 08:00:00'],
+            ['title' => 'Baca jurnal', 'urgency_level' => 'low', 'deadline' => null],
+            ['title' => 'Revisi BPMN', 'urgency_level' => 'high', 'deadline' => '2026-12-22 08:00:00'],
         ];
 
         $this->blade('<x-urgency-board :tasks="$tasks" />', ['tasks' => $tasks])
