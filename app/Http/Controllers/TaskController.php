@@ -8,15 +8,33 @@ use Illuminate\Support\Facades\Auth;
 
 class TaskController extends Controller
 {
-    public function index()
-    {
-        $tasks = Task::where('user_id', Auth::id())
-            ->orderByRaw("FIELD(status, 'todo', 'in_progress', 'done')")
-            ->orderBy('deadline', 'asc')
-            ->get();
+    public function index(Request $request)
+        {
+            $query = Task::where('user_id', Auth::id());
 
-        return view('tasks.index', compact('tasks'));
-    }
+            if ($request->filled('search')) {
+                $search = $request->search;
+                $query->where(function ($q) use ($search) {
+                    $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+                });
+            }
+
+            if ($request->filled('urgency') && in_array($request->urgency, ['low', 'medium', 'high'])) {
+                $query->where('urgency_level', $request->urgency);
+            }
+
+            if ($request->filled('status') && in_array($request->status, ['todo', 'in_progress', 'done'])) {
+                $query->where('status', $request->status);
+            }
+
+            $tasks = $query
+                ->orderByRaw("FIELD(status, 'todo', 'in_progress', 'done')")
+                ->orderBy('deadline', 'asc')
+                ->get();
+
+            return view('tasks.index', compact('tasks'));
+        }
 
     public function create()
     {

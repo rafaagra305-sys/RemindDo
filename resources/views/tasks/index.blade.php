@@ -8,6 +8,37 @@
     <a href="{{ route('tasks.create') }}" class="btn btn-primary btn-sm">+ Tambah Tugas</a>
 </div>
 
+<form action="{{ route('tasks.index') }}" method="GET" class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-3">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <input type="text" name="search" value="{{ request('search') }}"
+                    class="form-control form-control-sm" placeholder="Cari judul atau deskripsi tugas...">
+            </div>
+            <div class="col-sm-6 col-md-2">
+                <select name="urgency" class="form-select form-select-sm">
+                    <option value="">Semua Urgensi</option>
+                    <option value="high" {{ request('urgency') === 'high' ? 'selected' : '' }}>High</option>
+                    <option value="medium" {{ request('urgency') === 'medium' ? 'selected' : '' }}>Medium</option>
+                    <option value="low" {{ request('urgency') === 'low' ? 'selected' : '' }}>Low</option>
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-2">
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">Semua Status</option>
+                    <option value="todo" {{ request('status') === 'todo' ? 'selected' : '' }}>To Do</option>
+                    <option value="in_progress" {{ request('status') === 'in_progress' ? 'selected' : '' }}>In Progress</option>
+                    <option value="done" {{ request('status') === 'done' ? 'selected' : '' }}>Done</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filter</button>
+                <a href="{{ route('tasks.index') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </div>
+    </div>
+</form>
+
 <div class="card border-0 shadow-sm">
     <div class="card-body p-0">
         @if ($tasks->isEmpty())
