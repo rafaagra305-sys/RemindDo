@@ -12,9 +12,12 @@ class DashboardController extends Controller
     {
         $tasks = Task::where('user_id', Auth::id());
 
+        $urgentTasks = $dashboardStats->urgentTasks($tasks);
+
         return view('dashboard', [
             'stats' => $dashboardStats->summary($tasks),
-            'urgentTasks' => $dashboardStats->urgentTasks($tasks),
+            'urgentTasks' => $urgentTasks,
+            'nextReminders' => $dashboardStats->nextReminders($urgentTasks->pluck('id')),
         ]);
     }
 }

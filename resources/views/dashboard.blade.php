@@ -15,5 +15,5 @@
 
 <x-dashboard-charts :stats="$stats" class="mb-4" />
 
-<x-dashboard-urgent-list :tasks="$urgentTasks" />
+<x-dashboard-urgent-list :tasks="$urgentTasks" :reminders="$nextReminders" />
 @endsection

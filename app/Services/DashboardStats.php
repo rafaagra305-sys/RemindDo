@@ -7,6 +7,7 @@ use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Statistik ringkasan tugas untuk dashboard (F6-01).
@@ -69,5 +70,28 @@ class DashboardStats
             ->orderBy('deadline')
             ->limit($limit)
             ->get();
+    }
+
+    /**
+     * Jadwal pengingat email berikutnya per tugas (F6-04), dari tabel task_reminders milik Orang 3.
+     * Hanya pengingat yang belum terkirim dan belum lewat.
+     *
+     * @return \Illuminate\Support\Collection<int, string> [task_id => remind_at]
+     */
+    public function nextReminders(iterable $taskIds, ?DateTimeInterface $now = null): \Illuminate\Support\Collection
+    {
+        $ids = collect($taskIds)->all();
+
+        if ($ids === []) {
+            return collect();
+        }
+
+        return DB::table('task_reminders')
+            ->whereIn('task_id', $ids)
+            ->where('is_sent', false)
+            ->where('remind_at', '>=', ($now ?? now())->format('Y-m-d H:i:s'))
+            ->groupBy('task_id')
+            ->selectRaw('task_id, MIN(remind_at) as next_at')
+            ->pluck('next_at', 'task_id');
     }
 }

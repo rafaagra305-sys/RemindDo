@@ -1,4 +1,4 @@
-@props(['tasks' => [], 'now' => null])
+@props(['tasks' => [], 'now' => null, 'reminders' => null])
 
 @php
     $now = $now ? \Illuminate\Support\Carbon::parse($now) : now();
@@ -21,6 +21,16 @@
                     <div class="small {{ $overdue ? 'text-danger' : 'text-muted' }}">
                         {{ $overdue ? 'Terlambat' : 'Hari ini' }} · {{ $deadline->format('d M Y, H:i') }}
                     </div>
+                    @if (! is_null($reminders))
+                        @php($nextReminder = $reminders[data_get($task, 'id')] ?? null)
+                        <div class="small {{ $nextReminder ? 'text-primary' : 'text-muted' }}">
+                            @if ($nextReminder)
+                                <span aria-hidden="true">&#128276;</span> Pengingat email: {{ \Illuminate\Support\Carbon::parse($nextReminder)->format('d M Y, H:i') }}
+                            @else
+                                Belum ada pengingat email
+                            @endif
+                        </div>
+                    @endif
                 </div>
                 <x-urgency-badge :level="data_get($task, 'effective_urgency') ?? data_get($task, 'urgency_level')" />
             </li>
