@@ -37,6 +37,23 @@ class UrgencyClassifier
         return $this->isEscalated($deadline, $now) ? UrgencyLevel::High : $base;
     }
 
+    /**
+     * Versi SQL dari effectiveLevel(), untuk sorting, filter, dan statistik di database.
+     *
+     * @return array{0: string, 1: array<int, string>} [ekspresi SQL, bindings]
+     */
+    public static function effectiveLevelSql(?DateTimeInterface $now = null): array
+    {
+        $limit = ($now ? CarbonImmutable::instance($now) : CarbonImmutable::now())
+            ->addHours(self::ESCALATE_HOURS)
+            ->format('Y-m-d H:i:s');
+
+        return [
+            'CASE WHEN (status IS NULL OR status <> ?) AND deadline IS NOT NULL AND deadline < ? THEN ? ELSE urgency_level END',
+            ['done', $limit, UrgencyLevel::High->value],
+        ];
+    }
+
     /** True jika deadline < 24 jam lagi atau sudah lewat. */
     public function isEscalated(DateTimeInterface $deadline, ?DateTimeInterface $now = null): bool
     {

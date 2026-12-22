@@ -17,12 +17,14 @@ class UrgencyScopesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->travelTo('2026-12-01 10:00:00'); // jauh sebelum semua deadline, jadi tidak ada auto-escalate
 
         // Tabel sementara, supaya tes tidak bergantung pada tabel tasks milik Orang 1.
         Schema::create(self::TABLE, function (Blueprint $table) {
             $table->id();
             $table->string('judul');
             $table->string('urgency_level')->default('medium');
+            $table->string('status')->default('todo');
             $table->dateTime('deadline')->nullable();
         });
 
@@ -81,5 +83,20 @@ class UrgencyScopesTest extends TestCase
         $judul = $this->taskQuery()->filterUrgency('medium')->orderByUrgency()->pluck('judul')->all();
 
         $this->assertSame(['sedang-dekat', 'sedang-kosong'], $judul);
+    }
+
+    public function test_tugas_mendekati_deadline_dihitung_tinggi_kecuali_sudah_selesai(): void
+    {
+        $this->taskQuery()->insert([
+            ['judul' => 'rendah-3-jam-lagi', 'urgency_level' => 'low', 'status' => 'todo', 'deadline' => '2026-12-01 13:00:00'],
+            ['judul' => 'rendah-3-jam-selesai', 'urgency_level' => 'low', 'status' => 'done', 'deadline' => '2026-12-01 13:00:00'],
+        ]);
+
+        $tinggi = $this->taskQuery()->filterUrgency('high')->orderByUrgency()->pluck('judul')->all();
+        $rendah = $this->taskQuery()->filterUrgency('low')->pluck('judul')->all();
+
+        $this->assertSame(['rendah-3-jam-lagi', 'tinggi-dekat', 'tinggi-jauh'], $tinggi);
+        $this->assertContains('rendah-3-jam-selesai', $rendah);
+        $this->assertNotContains('rendah-3-jam-lagi', $rendah);
     }
 }

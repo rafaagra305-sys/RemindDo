@@ -22,7 +22,7 @@
                         {{ $overdue ? 'Terlambat' : 'Hari ini' }} · {{ $deadline->format('d M Y, H:i') }}
                     </div>
                 </div>
-                <x-urgency-badge :level="data_get($task, 'urgency_level')" />
+                <x-urgency-badge :level="data_get($task, 'effective_urgency') ?? data_get($task, 'urgency_level')" />
             </li>
         @empty
             <li class="list-group-item small text-muted">Tidak ada tugas mendesak.</li>

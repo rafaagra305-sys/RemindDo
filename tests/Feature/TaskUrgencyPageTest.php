@@ -17,6 +17,7 @@ class TaskUrgencyPageTest extends TestCase
     {
         parent::setUp();
         $this->withoutVite();
+        $this->travelTo('2026-12-10 10:00:00'); // semua deadline > 24 jam lagi, jadi tidak ada auto-escalate
         $this->user = User::factory()->create();
 
         $this->makeTask('Rendah dekat', 'low', '2026-12-21 08:00:00');
@@ -80,5 +81,17 @@ class TaskUrgencyPageTest extends TestCase
         $this->actingAs($this->user)->get("/tasks/{$task->id}/edit")
             ->assertOk()
             ->assertSee('<option value="low" selected>', false);
+    }
+
+    public function test_tugas_kurang_dari_24_jam_tampil_tinggi_dan_masuk_filter_tinggi(): void
+    {
+        $this->makeTask('Rendah mepet', 'low', '2026-12-10 15:00:00');
+
+        $this->actingAs($this->user)->get('/tasks?urgency=high')
+            ->assertOk()
+            ->assertSeeInOrder(['Rendah mepet', 'Tinggi', 'Naik otomatis', 'Tinggi dekat']);
+
+        $this->actingAs($this->user)->get('/tasks?urgency=low')
+            ->assertDontSee('Rendah mepet');
     }
 }

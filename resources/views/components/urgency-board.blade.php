@@ -3,7 +3,8 @@
 @php
     // Kelompokkan tugas per level. Bisa menerima model Task maupun array (data dummy).
     $grouped = collect($tasks)->groupBy(function ($task) {
-        $level = data_get($task, 'urgency_level');
+        // Model Task punya effective_urgency (auto-escalate); data dummy cukup urgency_level.
+        $level = data_get($task, 'effective_urgency') ?? data_get($task, 'urgency_level');
 
         return ($level instanceof \App\Enums\UrgencyLevel
             ? $level

@@ -7,7 +7,6 @@ use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Statistik ringkasan tugas untuk dashboard (F6-01).
@@ -25,7 +24,8 @@ class DashboardStats
      */
     public function summary(Builder $tasks, ?DateTimeInterface $now = null): array
     {
-        $now = ($now ?? now())->format('Y-m-d H:i:s');
+        $nowAt = $now ?? now();
+        $now = $nowAt->format('Y-m-d H:i:s');
 
         $row = (clone $tasks)->toBase()
             ->selectRaw('COUNT(*) as total')
@@ -36,10 +36,12 @@ class DashboardStats
             )
             ->first();
 
+        // Per urgensi efektif, sama dengan badge yang dilihat user.
+        [$effective, $bindings] = UrgencyClassifier::effectiveLevelSql($nowAt);
         $perLevel = (clone $tasks)->toBase()
-            ->select('urgency_level', DB::raw('COUNT(*) as jumlah'))
-            ->groupBy('urgency_level')
-            ->pluck('jumlah', 'urgency_level');
+            ->selectRaw("({$effective}) as level, COUNT(*) as jumlah", $bindings)
+            ->groupBy('level')
+            ->pluck('jumlah', 'level');
 
         $total = (int) ($row->total ?? 0);
         $selesai = (int) ($row->selesai ?? 0);

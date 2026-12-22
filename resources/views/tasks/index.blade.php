@@ -73,7 +73,10 @@
                                     @endif
                                 </td>
                                 <td>
-                                    <x-urgency-badge :level="$task->urgency_level" />
+                                    <x-urgency-badge :level="$task->effective_urgency" />
+                                    @if ($task->effective_urgency->value !== $task->urgency_level)
+                                        <div class="small text-muted">Naik otomatis (deadline &lt; 24 jam)</div>
+                                    @endif
                                 </td>
                                 <td class="small">
                                     {{ $task->deadline ? $task->deadline->format('d M Y H:i') : '-' }}
