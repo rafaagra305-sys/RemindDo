@@ -32,4 +32,19 @@ class DashboardComponentsTest extends TestCase
         $this->blade('<x-dashboard-urgent-list :tasks="[]" />')
             ->assertSee('Tidak ada tugas mendesak.');
     }
+
+    public function test_grafik_berisi_data_urgensi_dan_progres(): void
+    {
+        $stats = ['total' => 6, 'selesai' => 2, 'aktif' => 4, 'overdue' => 0, 'per_urgensi' => ['high' => 3, 'medium' => 1, 'low' => 2]];
+
+        $this->blade('<x-dashboard-charts :stats="$stats" />', ['stats' => $stats])
+            ->assertSeeInOrder(['Distribusi Urgensi', 'Tinggi 3, Sedang 1, Rendah 2', 'Progres Tugas', 'Selesai 2, Belum selesai 4']);
+    }
+
+    public function test_grafik_tanpa_tugas_menampilkan_pesan_kosong(): void
+    {
+        $this->blade('<x-dashboard-charts :stats="[]" />')
+            ->assertSee('Belum ada tugas untuk ditampilkan.')
+            ->assertDontSee('<canvas', false);
+    }
 }

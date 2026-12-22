@@ -33,6 +33,8 @@ class DashboardPageTest extends TestCase
             ->get('/dashboard')
             ->assertOk()
             ->assertSeeInOrder(['Total Tugas', '3', 'Aktif', '2', 'Selesai', '1', 'Overdue', '1'])
+            ->assertSee('Distribusi Urgensi')
+            ->assertSee('chart.umd.min.js', false)
             ->assertSee('Laporan SAP')
             ->assertSee('Terlambat')
             ->assertDontSee('Baca jurnal')

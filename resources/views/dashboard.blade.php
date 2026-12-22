@@ -13,5 +13,7 @@
 
 <x-dashboard-kpi :stats="$stats" class="mb-4" />
 
+<x-dashboard-charts :stats="$stats" class="mb-4" />
+
 <x-dashboard-urgent-list :tasks="$urgentTasks" />
 @endsection
