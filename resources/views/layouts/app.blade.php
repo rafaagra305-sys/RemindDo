@@ -21,7 +21,7 @@
                             <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">Dashboard</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('tasks.*') ? 'active' : '' }}" href="#">To-Do List</a>
+                            <a class="nav-link {{ request()->routeIs('tasks.*') ? 'active' : '' }}" href="{{ route('tasks.index') }}">To-Do List</a>
                         </li>
                     </ul>
                     <div class="d-flex align-items-center gap-2">

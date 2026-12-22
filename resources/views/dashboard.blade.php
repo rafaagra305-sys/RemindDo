@@ -12,7 +12,7 @@
             Ini halaman Dashboard sementara (F4-03 berhasil). Nanti disambungkan dengan modul Dashboard milik Orang 2.
         </div>
 
-        <a href="#" class="btn btn-primary btn-sm">Buka To-Do List</a>
+        <a href="{{ route('tasks.index') }}" class="btn btn-primary btn-sm">Buka To-Do List</a>
     </div>
 </div>
 @endsection

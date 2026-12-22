@@ -1,0 +1,103 @@
+@extends('layouts.app')
+
+@section('title', 'To-Do List - RemindDo')
+
+@section('content')
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0">Daftar Tugas Saya</h4>
+    <a href="{{ route('tasks.create') }}" class="btn btn-primary btn-sm">+ Tambah Tugas</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        @if ($tasks->isEmpty())
+            <div class="p-4 text-center text-muted small">
+                Belum ada tugas. Klik <strong>+ Tambah Tugas</strong> untuk mulai!
+            </div>
+        @else
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3" style="width: 50px;">Done</th>
+                            <th>Tugas</th>
+                            <th>Urgensi</th>
+                            <th>Deadline</th>
+                            <th class="text-end pe-3">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($tasks as $task)
+                            @php $isDone = $task->status === 'done'; @endphp
+                            <tr class="{{ $isDone ? 'table-light text-muted' : '' }}">
+                                <td class="ps-3">
+                                    <form action="{{ route('tasks.toggle', $task) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="checkbox" class="form-check-input"
+                                            onchange="this.form.submit()"
+                                            {{ $isDone ? 'checked' : '' }}>
+                                    </form>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold {{ $isDone ? 'text-decoration-line-through' : '' }}">
+                                        {{ $task->title }}
+                                    </div>
+                                    @if ($task->description)
+                                        <div class="small text-muted">{{ $task->description }}</div>
+                                    @endif
+                                </td>
+                                <td>
+                                    @php
+                                        $badgeClass = match($task->urgency_level) {
+                                            'high'   => 'bg-danger',
+                                            'medium' => 'bg-warning text-dark',
+                                            default  => 'bg-success',
+                                        };
+                                    @endphp
+                                    <span class="badge {{ $badgeClass }} text-uppercase">{{ $task->urgency_level }}</span>
+                                </td>
+                                <td class="small">
+                                    {{ $task->deadline ? $task->deadline->format('d M Y H:i') : '-' }}
+                                </td>
+                                <td class="text-end pe-3">
+                                    <a href="{{ route('tasks.edit', $task) }}" class="btn btn-outline-secondary btn-sm">Edit</a>
+                                    <form action="{{ route('tasks.destroy', $task) }}" method="POST" class="d-inline form-delete">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+    document.querySelectorAll('.form-delete').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Hapus tugas ini?',
+                text: 'Data yang dihapus tidak bisa dikembalikan.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ya, hapus',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+</script>
+@endpush
