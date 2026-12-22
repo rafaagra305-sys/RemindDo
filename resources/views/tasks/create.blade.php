@@ -33,12 +33,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Tingkat Urgensi <span class="text-danger">*</span></label>
-                        <select name="urgency_level" class="form-select" required>
-                            <option value="low" {{ old('urgency_level') === 'low' ? 'selected' : '' }}>Low (Rendah)</option>
-                            <option value="medium" {{ old('urgency_level', 'medium') === 'medium' ? 'selected' : '' }}>Medium (Sedang)</option>
-                            <option value="high" {{ old('urgency_level') === 'high' ? 'selected' : '' }}>High (Tinggi)</option>
-                        </select>
+                        <x-urgency-select />
                     </div>
 
                     <div class="mb-4">

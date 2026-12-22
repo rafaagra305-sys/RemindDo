@@ -8,14 +8,17 @@ use Illuminate\Support\Facades\Auth;
 
 class TaskController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $tasks = Task::where('user_id', Auth::id())
-            ->orderByRaw("FIELD(status, 'todo', 'in_progress', 'done')")
-            ->orderBy('deadline', 'asc')
+            ->filterUrgency($request->query('urgency'))
+            ->orderByRaw("CASE WHEN status = 'done' THEN 1 ELSE 0 END") // tugas selesai di bawah
+            ->orderByUrgency()
             ->get();
 
-        return view('tasks.index', compact('tasks'));
+        $view = $request->query('view') === 'board' ? 'board' : 'list';
+
+        return view('tasks.index', compact('tasks', 'view'));
     }
 
     public function create()
