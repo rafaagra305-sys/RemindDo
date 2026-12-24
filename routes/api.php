@@ -1,3 +1,5 @@
+<?php
+
 use App\Http\Controllers\TaskReminderController;
 use Illuminate\Support\Facades\Route;
 
