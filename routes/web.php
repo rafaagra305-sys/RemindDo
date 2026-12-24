@@ -1,31 +1,34 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Mail;
-use App\Mail\TaskReminderMail;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\TaskController;
 
-// 1. Preview tampilan HTML langsung di browser
-Route::get('/preview-email', function () {
-    return new TaskReminderMail(
-        userName: 'Akmal',
-        taskTitle: 'Laporan Akhir PAW Semester 3',
-        urgency: 'high', // coba ganti: high, medium, low
-        deadline: '25 Desember 2026, 23:59 WIB',
-        taskUrl: url('/'),
-        description: 'Upload file PDF dan pastikan semua fitur reminder sudah terintegrasi.'
-    );
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register']);
+
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
 });
 
-// 2. Tes kirim asli ke Gmail
-Route::get('/test-reminder-email', function () {
-    Mail::to('mochamada88@gmail.com')->send(new TaskReminderMail(
-        userName: 'Akmal',
-        taskTitle: 'Laporan Akhir PAW Semester 3',
-        urgency: 'high',
-        deadline: '25 Desember 2026, 23:59 WIB',
-        taskUrl: url('/'),
-        description: 'Upload file PDF dan pastikan semua fitur reminder sudah terintegrasi.'
-    ));
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    return 'Email template F1-02 berhasil dikirim! Cek inbox Gmail.';
+    Route::get('/dashboard', function () {
+        return view('dashboard');
+    })->name('dashboard');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', function () {
+        return view('dashboard');
+    })->name('dashboard');
+
+    Route::resource('tasks', TaskController::class)->except(['show']);
+    Route::patch('/tasks/{task}/toggle', [TaskController::class, 'toggle'])->name('tasks.toggle');
+});
+
+Route::get('/', function () {
+    return redirect()->route('login');
 });
