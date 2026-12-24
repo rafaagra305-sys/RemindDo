@@ -14,13 +14,14 @@ class TaskReminder extends Model
 
     protected $fillable = [
         'task_id',
-        'waktu_kirim',
-        'tipe_offset',
-        'status_kirim',
+        'reminder_type',
+        'remind_at',
+        'is_sent',
     ];
 
     protected $casts = [
-        'waktu_kirim' => 'datetime',
+        'remind_at' => 'datetime',
+        'is_sent'   => 'boolean',
     ];
 
     public function task(): BelongsTo
