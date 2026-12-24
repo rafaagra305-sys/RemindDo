@@ -39,7 +39,9 @@ class TaskController extends Controller
 
         $tasks = $query->get();
 
-        return view('tasks.index', compact('tasks'));
+        $view = $request->query('view') === 'board' ? 'board' : 'list';
+
+        return view('tasks.index', compact('tasks', 'view'));
     }
 
     public function create()

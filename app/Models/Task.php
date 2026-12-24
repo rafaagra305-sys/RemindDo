@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Enums\UrgencyLevel;
+use App\Models\Concerns\HasUrgencyScopes;
+use App\Services\UrgencyClassifier;
 use Illuminate\Database\Eloquent\Model;
 
 class Task extends Model
 {
-    use HasFactory;
+    use HasFactory, HasUrgencyScopes;
 
     protected $fillable = [
         'user_id',
@@ -23,6 +26,13 @@ class Task extends Model
         'deadline' => 'datetime',
         'completed_at' => 'datetime',
     ];
+
+    /** Urgensi yang ditampilkan: naik ke Tinggi jika belum selesai dan deadline < 24 jam. */
+    public function getEffectiveUrgencyAttribute(): UrgencyLevel
+    {
+        return app(UrgencyClassifier::class)
+            ->effectiveLevel($this->urgency_level, $this->deadline, $this->status === 'done');
+    }
 
     public function user()
     {

@@ -35,12 +35,7 @@
 
                     <div class="row g-3 mb-3">
                         <div class="col-sm-6">
-                            <label class="form-label">Tingkat Urgensi <span class="text-danger">*</span></label>
-                            <select name="urgency_level" class="form-select" required>
-                                <option value="low" {{ old('urgency_level', $task->urgency_level) === 'low' ? 'selected' : '' }}>Low (Rendah)</option>
-                                <option value="medium" {{ old('urgency_level', $task->urgency_level) === 'medium' ? 'selected' : '' }}>Medium (Sedang)</option>
-                                <option value="high" {{ old('urgency_level', $task->urgency_level) === 'high' ? 'selected' : '' }}>High (Tinggi)</option>
-                            </select>
+                            <x-urgency-select :selected="$task->urgency_level" />
                         </div>
                         <div class="col-sm-6">
                             <label class="form-label">Status</label>
