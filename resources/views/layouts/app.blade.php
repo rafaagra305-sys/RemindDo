@@ -24,6 +24,9 @@
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('tasks.*') ? 'active' : '' }}" href="{{ route('tasks.index') }}">To-Do List</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('settings.notifications.*') ? 'active' : '' }}" href="{{ route('settings.notifications.edit') }}">Notifikasi</a>
+                        </li>
                     </ul>
                     <div class="d-flex align-items-center gap-2">
                         <span class="text-white small">Halo, <strong>{{ Auth::user()->name }}</strong></span>

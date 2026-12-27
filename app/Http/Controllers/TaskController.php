@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\TaskReminder;
+use Carbon\Carbon;
 
 class TaskController extends Controller
 {
@@ -32,9 +34,9 @@ class TaskController extends Controller
         match ($sort) {
             'deadline_asc'  => $query->orderBy('deadline', 'asc'),
             'deadline_desc' => $query->orderBy('deadline', 'desc'),
-            'urgency_desc'  => $query->orderByRaw("FIELD(urgency_level, 'high', 'medium', 'low')")->orderBy('deadline', 'asc'),
-            'newest' => $query->orderBy('created_at', 'desc'),
-            default         => $query->orderByRaw("FIELD(status, 'todo', 'in_progress', 'done')")->orderBy('deadline', 'asc'),
+            'urgency_desc'  => $query->orderByRaw("CASE urgency_level WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END")->orderBy('deadline', 'asc'),
+            'newest'        => $query->orderBy('created_at', 'desc'),
+            default         => $query->orderByRaw("CASE status WHEN 'todo' THEN 1 WHEN 'in_progress' THEN 2 WHEN 'done' THEN 3 ELSE 4 END")->orderBy('deadline', 'asc'),
         };
 
         $tasks = $query->get();
@@ -56,12 +58,32 @@ class TaskController extends Controller
             'description'   => 'nullable|string',
             'urgency_level' => 'required|in:low,medium,high',
             'deadline'      => 'required|date',
+            'reminder_type' => 'nullable|in:1_hour_before,3_hours_before,1_day_before,custom',
+            'remind_at'     => 'required_if:reminder_type,custom|nullable|date|after:now',
         ]);
 
-        $validated['user_id'] = Auth::id();
-        $validated['status'] = 'todo';
+        $remindAt = $this->resolveRemindAt(
+            $validated['reminder_type'] ?? null,
+            $validated['deadline'],
+            $validated['remind_at'] ?? null
+        );
 
-        Task::create($validated);
+        if ($remindAt && $remindAt->isPast()) {
+            return back()
+                ->withInput()
+                ->withErrors(['reminder_type' => 'Waktu pengingat yang dipilih sudah terlewat dari waktu sekarang.']);
+        }
+
+        $task = Task::create([
+            'user_id'       => Auth::id(),
+            'title'         => $validated['title'],
+            'description'   => $validated['description'] ?? null,
+            'urgency_level' => $validated['urgency_level'],
+            'deadline'      => $validated['deadline'],
+            'status'        => 'todo',
+        ]);
+
+        $this->syncReminder($task, $validated['reminder_type'] ?? null, $remindAt);
 
         return redirect()->route('tasks.index')->with('success', 'Tugas berhasil ditambahkan!');
     }
@@ -69,6 +91,8 @@ class TaskController extends Controller
     public function edit(Task $task)
     {
         abort_if($task->user_id !== Auth::id(), 403);
+        $task->load('reminder');
+
         return view('tasks.edit', compact('task'));
     }
 
@@ -82,17 +106,77 @@ class TaskController extends Controller
             'urgency_level' => 'required|in:low,medium,high',
             'status'        => 'nullable|in:todo,in_progress,done',
             'deadline'      => 'required|date',
+            'reminder_type' => 'nullable|in:1_hour_before,3_hours_before,1_day_before,custom',
+            'remind_at'     => 'required_if:reminder_type,custom|nullable|date|after:now',
         ]);
 
-        if (($validated['status'] ?? $task->status) === 'done' && !$task->completed_at) {
-            $validated['completed_at'] = now();
-        } elseif (($validated['status'] ?? $task->status) !== 'done') {
-            $validated['completed_at'] = null;
+        $remindAt = $this->resolveRemindAt(
+            $validated['reminder_type'] ?? null,
+            $validated['deadline'],
+            $validated['remind_at'] ?? null
+        );
+
+        if ($remindAt && $remindAt->isPast()) {
+            return back()
+                ->withInput()
+                ->withErrors(['reminder_type' => 'Waktu pengingat yang dipilih sudah terlewat dari waktu sekarang.']);
         }
 
-        $task->update($validated);
+        $taskData = [
+            'title'         => $validated['title'],
+            'description'   => $validated['description'] ?? null,
+            'urgency_level' => $validated['urgency_level'],
+            'status'        => $validated['status'] ?? $task->status,
+            'deadline'      => $validated['deadline'],
+        ];
+
+        if ($taskData['status'] === 'done' && !$task->completed_at) {
+            $taskData['completed_at'] = now();
+        } elseif ($taskData['status'] !== 'done') {
+            $taskData['completed_at'] = null;
+        }
+
+        $task->update($taskData);
+
+        $this->syncReminder($task, $validated['reminder_type'] ?? null, $remindAt);
 
         return redirect()->route('tasks.index')->with('success', 'Tugas berhasil diperbarui!');
+    }
+
+    private function resolveRemindAt(?string $reminderType, string $deadline, ?string $customTime): ?Carbon
+    {
+        if (!$reminderType) {
+            return null;
+        }
+
+        if ($reminderType === 'custom') {
+            return Carbon::parse($customTime);
+        }
+
+        $deadlineCarbon = Carbon::parse($deadline);
+
+        return match ($reminderType) {
+            '1_hour_before'  => $deadlineCarbon->copy()->subHour(),
+            '3_hours_before' => $deadlineCarbon->copy()->subHours(3),
+            '1_day_before'   => $deadlineCarbon->copy()->subDay(),
+        };
+    }
+
+    private function syncReminder(Task $task, ?string $reminderType, ?Carbon $remindAt): void
+    {
+        if (!$reminderType || !$remindAt) {
+            TaskReminder::where('task_id', $task->id)->delete();
+            return;
+        }
+
+        TaskReminder::updateOrCreate(
+            ['task_id' => $task->id],
+            [
+                'reminder_type' => $reminderType,
+                'remind_at'     => $remindAt,
+                'is_sent'       => false,
+            ]
+        );
     }
 
     public function destroy(Task $task)

@@ -36,11 +36,13 @@
                         <x-urgency-select />
                     </div>
 
-                    <div class="mb-4">
+                    <div class="mb-3">
                         <label class="form-label">Deadline <span class="text-danger">*</span></label>
                         <input type="datetime-local" name="deadline" value="{{ old('deadline') }}" class="form-control" required>
                     </div>
 
+                    <x-reminder-select />
+                    
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-primary">Simpan Tugas</button>
                         <a href="{{ route('tasks.index') }}" class="btn btn-outline-secondary">Batal</a>
