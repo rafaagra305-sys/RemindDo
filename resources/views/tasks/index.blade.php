@@ -87,6 +87,7 @@
                             <th class="ps-3" style="width: 50px;">Done</th>
                             <th>Tugas</th>
                             <th>Urgensi</th>
+                            <th>Status</th>
                             <th>Deadline</th>
                             <th class="text-end pe-3">Aksi</th>
                         </tr>
@@ -116,6 +117,15 @@
                                     <x-urgency-badge :level="$task->effective_urgency" />
                                     @if ($task->effective_urgency->value !== $task->urgency_level)
                                         <div class="small text-muted">Naik otomatis (deadline &lt; 24 jam)</div>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if ($task->status === 'done')
+                                        <span class="badge bg-success">Done</span>
+                                    @elseif ($task->status === 'in_progress')
+                                        <span class="badge bg-warning text-dark">In Progress</span>
+                                    @else
+                                        <span class="badge bg-secondary">To Do</span>
                                     @endif
                                 </td>
                                 <td class="small">
