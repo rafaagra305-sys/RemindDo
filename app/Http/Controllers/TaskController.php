@@ -199,4 +199,19 @@ class TaskController extends Controller
 
         return back()->with('success', 'Status tugas diperbarui!');
     }
+
+    public function updateStatus(Request $request, Task $task)
+    {
+        abort_if($task->user_id !== auth()->id(), 403);
+
+        $validated = $request->validate([
+            'status' => 'required|in:todo,in_progress,done',
+        ]);
+
+        $task->update([
+            'status' => $validated['status'],
+        ]);
+
+        return back()->with('success', 'Status tugas diperbarui.');
+    }
 }

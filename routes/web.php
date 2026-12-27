@@ -35,6 +35,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('tasks', TaskController::class)->except(['show']);
     Route::patch('/tasks/{task}/toggle', [TaskController::class, 'toggle'])->name('tasks.toggle');
 
+    Route::patch('/tasks/{task}/status', [TaskController::class, 'updateStatus'])->name('tasks.status');
+
     Route::get('/settings/notifications', [NotificationSettingController::class, 'edit'])->name('settings.notifications.edit');
     Route::patch('/settings/notifications', [NotificationSettingController::class, 'update'])->name('settings.notifications.update');
 });

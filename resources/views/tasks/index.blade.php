@@ -147,6 +147,15 @@
                                     @endif
                                 </td>
                                 <td class="text-end pe-3">
+                                    <form action="{{ route('tasks.status', $task) }}" method="POST" class="d-inline-block me-1">
+                                        @csrf
+                                        @method('PATCH')
+                                        <select name="status" class="form-select form-select-sm d-inline-block w-auto" onchange="this.form.submit()">
+                                            <option value="todo" {{ $task->status === 'todo' ? 'selected' : '' }}>To Do</option>
+                                            <option value="in_progress" {{ $task->status === 'in_progress' ? 'selected' : '' }}>In Progress</option>
+                                            <option value="done" {{ $task->status === 'done' ? 'selected' : '' }}>Done</option>
+                                        </select>
+                                    </form>
                                     <a href="{{ route('tasks.edit', $task) }}" class="btn btn-outline-secondary btn-sm">Edit</a>
                                     <form action="{{ route('tasks.destroy', $task) }}" method="POST" class="d-inline form-delete">
                                         @csrf
