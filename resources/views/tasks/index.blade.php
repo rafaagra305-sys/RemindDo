@@ -48,6 +48,31 @@
     </div>
 </form>
 
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="btn-group btn-group-sm" role="group" aria-label="Filter urgensi">
+        <a href="{{ request()->fullUrlWithQuery(['urgency' => null]) }}"
+            class="btn {{ request('urgency') ? 'btn-outline-secondary' : 'btn-secondary' }}"
+            @if (! request('urgency')) aria-current="true" @endif>Semua</a>
+        @foreach (\App\Enums\UrgencyLevel::cases() as $level)
+            <a href="{{ request()->fullUrlWithQuery(['urgency' => $level->value]) }}"
+                class="btn {{ request('urgency') === $level->value ? 'btn-secondary' : 'btn-outline-secondary' }}"
+                @if (request('urgency') === $level->value) aria-current="true" @endif>{{ $level->label() }}</a>
+        @endforeach
+    </div>
+
+    <div class="btn-group btn-group-sm" role="group" aria-label="Mode tampilan">
+        <a href="{{ request()->fullUrlWithQuery(['view' => null]) }}"
+            class="btn {{ $view === 'list' ? 'btn-primary' : 'btn-outline-primary' }}"
+            @if ($view === 'list') aria-current="true" @endif>Daftar</a>
+        <a href="{{ request()->fullUrlWithQuery(['view' => 'board']) }}"
+            class="btn {{ $view === 'board' ? 'btn-primary' : 'btn-outline-primary' }}"
+            @if ($view === 'board') aria-current="true" @endif>Board</a>
+    </div>
+</div>
+
+@if ($view === 'board')
+    <x-urgency-board :tasks="$tasks" />
+@else
 <div class="card border-0 shadow-sm">
     <div class="card-body p-0">
         @if ($tasks->isEmpty())
@@ -88,14 +113,10 @@
                                     @endif
                                 </td>
                                 <td>
-                                    @php
-                                        $badgeClass = match($task->urgency_level) {
-                                            'high'   => 'bg-danger',
-                                            'medium' => 'bg-warning text-dark',
-                                            default  => 'bg-success',
-                                        };
-                                    @endphp
-                                    <span class="badge {{ $badgeClass }} text-uppercase">{{ $task->urgency_level }}</span>
+                                    <x-urgency-badge :level="$task->effective_urgency" />
+                                    @if ($task->effective_urgency->value !== $task->urgency_level)
+                                        <div class="small text-muted">Naik otomatis (deadline &lt; 24 jam)</div>
+                                    @endif
                                 </td>
                                 <td class="small">
                                     @if ($task->deadline)
@@ -131,6 +152,7 @@
         @endif
     </div>
 </div>
+@endif
 @endsection
 
 @push('scripts')
