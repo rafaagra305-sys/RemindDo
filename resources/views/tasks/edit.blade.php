@@ -58,6 +58,8 @@
                         <button type="submit" class="btn btn-primary">Update Tugas</button>
                         <a href="{{ route('tasks.index') }}" class="btn btn-outline-secondary">Batal</a>
                     </div>
+
+                    <x-reminder-select :reminder="$task->reminder" />
                 </form>
             </div>
         </div>

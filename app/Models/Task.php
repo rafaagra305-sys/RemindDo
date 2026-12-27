@@ -38,4 +38,9 @@ class Task extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function reminder()
+    {
+        return $this->hasOne(TaskReminder::class, 'task_id');
+    }
 }
