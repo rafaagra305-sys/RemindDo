@@ -22,7 +22,10 @@ class SendTaskReminders extends Command
             ->where('is_sent', false)
             ->where('remind_at', '<=', now())
             ->whereHas('task', function ($query) {
-                $query->where('status', '!=', 'done');
+                $query->where('status', '!=', 'done')
+                    ->whereHas('user', function ($userQuery) {
+                        $userQuery->where('email_notifications_enabled', true);
+                    });
             })
             ->get();
 
@@ -46,31 +49,31 @@ class SendTaskReminders extends Command
                 continue;
             }
 
-                try {
-                    $deadlineFormatted = Carbon::parse($task->deadline)->format('d M Y, H:i') . ' WIB';
-                    $taskUrl = route('tasks.index');
+            try {
+                $deadlineFormatted = Carbon::parse($task->deadline)->format('d M Y, H:i') . ' WIB';
+                $taskUrl = route('tasks.index');
 
-                    // Coba kirim maksimal 3 kali dengan jeda 500ms jika SMTP gagal sementara
-                    retry(3, function () use ($user, $task, $deadlineFormatted, $taskUrl) {
-                        Mail::to($user->email)->send(new TaskReminderMail(
-                            $user->name,
-                            $task->title,
-                            $task->urgency_level ?? 'medium',
-                            $deadlineFormatted,
-                            $taskUrl,
-                            $task->description
-                        ));
-                    }, 500);
+                // Coba kirim maksimal 3 kali dengan jeda 500ms jika SMTP gagal sementara
+                retry(3, function () use ($user, $task, $deadlineFormatted, $taskUrl) {
+                    Mail::to($user->email)->send(new TaskReminderMail(
+                        $user->name,
+                        $task->title,
+                        $task->urgency_level ?? 'medium',
+                        $deadlineFormatted,
+                        $taskUrl,
+                        $task->description
+                    ));
+                }, 500);
 
-                    $reminder->update(['is_sent' => true]);
-                    $sentCount++;
+                $reminder->update(['is_sent' => true]);
+                $sentCount++;
 
-                    Log::info('Email pengingat berhasil dikirim.', [
-                        'reminder_id' => $reminder->id,
-                        'task_id'     => $task->id,
-                        'email'       => $user->email,
-                    ]);
-                } catch (Throwable $e) {
+                Log::info('Email pengingat berhasil dikirim.', [
+                    'reminder_id' => $reminder->id,
+                    'task_id'     => $task->id,
+                    'email'       => $user->email,
+                ]);
+            } catch (Throwable $e) {
                 $failedCount++;
 
                 Log::error('Gagal mengirim email pengingat setelah 3 kali percobaan.', [

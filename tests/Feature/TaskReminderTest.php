@@ -113,4 +113,49 @@ class TaskReminderTest extends TestCase
 
         $response->assertStatus(422);
     }
+    public function test_user_can_update_notification_preferences(): void
+    {
+        $user = User::factory()->create([
+            'email_notifications_enabled' => true,
+            'default_reminder_type'       => null,
+        ]);
+
+        $response = $this->actingAs($user)->patch(route('settings.notifications.update'), [
+            'email_notifications_enabled' => false,
+            'default_reminder_type'       => '3_hours_before',
+        ]);
+
+        $response->assertRedirect();
+
+        $this->assertFalse($user->fresh()->email_notifications_enabled);
+        $this->assertSame('3_hours_before', $user->fresh()->default_reminder_type);
+    }
+
+    public function test_scheduler_skips_users_with_disabled_notifications(): void
+    {
+        Mail::fake();
+
+        $user = User::factory()->create([
+            'email_notifications_enabled' => false,
+        ]);
+
+        $task = Task::create([
+            'user_id'       => $user->id,
+            'title'         => 'Tugas User Mute Notif',
+            'urgency_level' => 'high',
+            'status'        => 'todo',
+            'deadline'      => now()->addHour(),
+        ]);
+
+        TaskReminder::create([
+            'task_id'       => $task->id,
+            'reminder_type' => 'custom',
+            'remind_at'     => now()->subMinute(),
+            'is_sent'       => false,
+        ]);
+
+        $this->artisan('reminders:send')->assertExitCode(0);
+
+        Mail::assertNothingSent();
+    }
 }

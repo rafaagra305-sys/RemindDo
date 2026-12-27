@@ -1,7 +1,10 @@
 @props(['reminder' => null])
 
 @php
-    $selectedType = old('reminder_type', $reminder?->reminder_type ?? '');
+    $defaultType = request()->routeIs('tasks.create')
+        ? (auth()->user()?->default_reminder_type ?? '')
+        : '';
+    $selectedType = old('reminder_type', $reminder?->reminder_type ?? $defaultType);
     $customTime = old('remind_at', $reminder?->remind_at?->format('Y-m-d\TH:i') ?? '');
 @endphp
 
