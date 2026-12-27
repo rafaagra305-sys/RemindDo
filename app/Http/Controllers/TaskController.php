@@ -34,9 +34,9 @@ class TaskController extends Controller
         match ($sort) {
             'deadline_asc'  => $query->orderBy('deadline', 'asc'),
             'deadline_desc' => $query->orderBy('deadline', 'desc'),
-            'urgency_desc'  => $query->orderByRaw("FIELD(urgency_level, 'high', 'medium', 'low')")->orderBy('deadline', 'asc'),
-            'newest' => $query->orderBy('created_at', 'desc'),
-            default         => $query->orderByRaw("FIELD(status, 'todo', 'in_progress', 'done')")->orderBy('deadline', 'asc'),
+            'urgency_desc'  => $query->orderByRaw("CASE urgency_level WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END")->orderBy('deadline', 'asc'),
+            'newest'        => $query->orderBy('created_at', 'desc'),
+            default         => $query->orderByRaw("CASE status WHEN 'todo' THEN 1 WHEN 'in_progress' THEN 2 WHEN 'done' THEN 3 ELSE 4 END")->orderBy('deadline', 'asc'),
         };
 
         $tasks = $query->get();
