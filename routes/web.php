@@ -5,7 +5,15 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\NotificationSettingController;
+use Illuminate\Support\Facades\Artisan;~
 
+Route::get('/cron/reminders/{token}', function ($token) {
+    if ($token !== env('CRON_SECRET', 'reminddo-rahasia-123')) {
+        abort(403);
+    }
+    Artisan::call('reminders:send');
+    return response()->json(['status' => 'ok']);
+});
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
