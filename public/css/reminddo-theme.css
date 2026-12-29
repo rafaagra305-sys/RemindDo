@@ -733,6 +733,12 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--rd-text-muted) !important;
 }
 
+    /* Bagian layout utama (di luar @media) */
+    .rd-sidebar.collapsed ~ .rd-main,
+    .rd-shell:has(.rd-sidebar.collapsed) .rd-main {
+    margin-left: var(--rd-sidebar-collapsed-w);
+    }
+
 /* Responsive */
 @media (max-width: 900px) {
   .rd-sidebar {
@@ -746,7 +752,7 @@ h1, h2, h3, h4, h5, h6 {
     display: block;
   }
   .rd-main,
-  .rd-sidebar.collapsed + .rd-main {
+  .rd-sidebar.collapsed ~ .rd-main {
     margin-left: 0;
   }
   .rd-topbar {
@@ -755,4 +761,11 @@ h1, h2, h3, h4, h5, h6 {
   .rd-content {
     padding: 20px 16px;
   }
+}
+
+.card-header,
+.card-header.bg-white,
+.card .bg-white {
+  background-color: transparent !important;
+  color: var(--rd-text-heading);
 }
