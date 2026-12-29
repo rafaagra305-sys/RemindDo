@@ -19,7 +19,7 @@
                     </div>
                 @endif
 
-                <form action="{{ route('tasks.store') }}" method="POST" onsubmit="this.querySelector('button[type=submit]').disabled = true;">
+                <form action="{{ route('tasks.store') }}" method="POST">
                     @csrf
 
                     <div class="mb-3">
@@ -42,7 +42,7 @@
                     </div>
 
                     <x-reminder-select />
-
+                    
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-primary">Simpan Tugas</button>
                         <a href="{{ route('tasks.index') }}" class="btn btn-outline-secondary">Batal</a>
