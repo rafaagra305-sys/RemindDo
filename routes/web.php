@@ -5,7 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\NotificationSettingController;
-use Illuminate\Support\Facades\Artisan;~
+use Illuminate\Support\Facades\Artisan;
 
 Route::get('/cron/reminders/{token}', function ($token) {
     if ($token !== env('CRON_SECRET', 'reminddo-rahasia-123')) {
