@@ -1,15 +1,25 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard - RemindDo')
+@section('header_title', 'Dashboard')
+
+@section('header_actions')
+    <a href="{{ route('tasks.index') }}" class="rd-btn-primary">
+        <i data-lucide="list-todo" style="width:16px;height:16px;"></i>
+        <span>Buka To-Do List</span>
+    </a>
+@endsection
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+<section class="rd-hero">
     <div>
-        <h4 class="fw-bold mb-1">Halo, {{ Auth::user()->name }}!</h4>
-        <p class="text-muted small mb-0">Ringkasan tugasmu hari ini.</p>
+        <h1 class="rd-serif">Halo, {{ Auth::user()->name }}!</h1>
+        <p>Ringkasan tugasmu hari ini.</p>
     </div>
-    <a href="{{ route('tasks.index') }}" class="btn btn-primary btn-sm">Buka To-Do List</a>
-</div>
+    <span class="rd-mono" style="color:var(--rd-text-muted);">
+        {{ now()->locale('id')->translatedFormat('l, d M Y') }}
+    </span>
+</section>
 
 <x-dashboard-kpi :stats="$stats" class="mb-4" />
 
