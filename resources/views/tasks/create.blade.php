@@ -1,13 +1,22 @@
 @extends('layouts.app')
 
 @section('title', 'Tambah Tugas - RemindDo')
+@section('header_title', 'Tambah Tugas')
+
+@section('header_actions')
+    <a href="{{ route('tasks.index') }}" class="rd-btn-secondary">
+        <i data-lucide="arrow-left" style="width:15px;height:15px;"></i>
+        <span>Kembali</span>
+    </a>
+@endsection
 
 @section('content')
 <div class="row justify-content-center">
-    <div class="col-md-7 col-lg-6">
-        <div class="card border-0 shadow-sm">
+    <div class="col-md-8 col-lg-6">
+        <div class="rd-card">
             <div class="card-body p-4">
-                <h4 class="fw-bold mb-3">Tambah Tugas Baru</h4>
+                <h2 class="rd-serif fw-bold mb-1" style="font-size:24px;">Tambah Tugas Baru</h2>
+                <p class="small mb-4" style="color:var(--rd-text-muted);">Isi detail tugas dan deadline untuk pengingat otomatis.</p>
 
                 @if ($errors->any())
                     <div class="alert alert-danger small">
@@ -41,7 +50,9 @@
                         <input type="datetime-local" name="deadline" value="{{ old('deadline') }}" class="form-control" required>
                     </div>
 
-                    <x-reminder-select />
+                    <div class="mb-4">
+                        <x-reminder-select />
+                    </div>
 
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-primary">Simpan Tugas</button>
