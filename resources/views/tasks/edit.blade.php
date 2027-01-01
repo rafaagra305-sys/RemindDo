@@ -28,7 +28,7 @@
                     </div>
                 @endif
 
-                <form action="{{ route('tasks.update', $task) }}" method="POST">
+                <form action="{{ route('tasks.update', $task) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
 

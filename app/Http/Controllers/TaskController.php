@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\TaskReminder;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 class TaskController extends Controller
 {
@@ -60,7 +61,14 @@ class TaskController extends Controller
             'deadline'      => 'required|date',
             'reminder_type' => 'nullable|in:1_hour_before,3_hours_before,1_day_before,custom',
             'remind_at'     => 'required_if:reminder_type,custom|nullable|date|after:now',
+            'attachment'    => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
+            
         ]);
+        if ($request->hasFile('attachment')) {
+        $file = $request->file('attachment');
+        $validated['attachment_path'] = $file->store('attachments', 'local');
+        $validated['attachment_name'] = $file->getClientOriginalName();
+}
 
         $remindAt = $this->resolveRemindAt(
             $validated['reminder_type'] ?? null,
@@ -75,12 +83,14 @@ class TaskController extends Controller
         }
 
         $task = Task::create([
-            'user_id'       => Auth::id(),
-            'title'         => $validated['title'],
-            'description'   => $validated['description'] ?? null,
-            'urgency_level' => $validated['urgency_level'],
-            'deadline'      => $validated['deadline'],
-            'status'        => 'todo',
+        'user_id'         => Auth::id(),
+        'title'           => $validated['title'],
+        'description'     => $validated['description'] ?? null,
+        'urgency_level'   => $validated['urgency_level'],
+        'deadline'        => $validated['deadline'],
+        'status'          => 'todo',
+        'attachment_path' => $validated['attachment_path'] ?? null,
+        'attachment_name' => $validated['attachment_name'] ?? null,
         ]);
 
         $this->syncReminder($task, $validated['reminder_type'] ?? null, $remindAt);
@@ -108,7 +118,18 @@ class TaskController extends Controller
             'deadline'      => 'required|date',
             'reminder_type' => 'nullable|in:1_hour_before,3_hours_before,1_day_before,custom',
             'remind_at'     => 'required_if:reminder_type,custom|nullable|date|after:now',
+            'attachment' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:5120'],
         ]);
+        if ($request->hasFile('attachment')) {
+            // Hapus file lama kalau ada
+            if ($task->attachment_path && Storage::disk('local')->exists($task->attachment_path)) {
+                Storage::disk('local')->delete($task->attachment_path);
+            }
+
+            $file = $request->file('attachment');
+            $validated['attachment_path'] = $file->store('attachments', 'local');
+            $validated['attachment_name'] = $file->getClientOriginalName();
+        }
 
         $remindAt = $this->resolveRemindAt(
             $validated['reminder_type'] ?? null,
@@ -129,6 +150,11 @@ class TaskController extends Controller
             'status'        => $validated['status'] ?? $task->status,
             'deadline'      => $validated['deadline'],
         ];
+
+        if (isset($validated['attachment_path'])) {
+            $taskData['attachment_path'] = $validated['attachment_path'];
+            $taskData['attachment_name'] = $validated['attachment_name'];
+        }
 
         if ($taskData['status'] === 'done' && !$task->completed_at) {
             $taskData['completed_at'] = now();

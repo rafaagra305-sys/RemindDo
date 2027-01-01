@@ -28,7 +28,7 @@
                     </div>
                 @endif
 
-                <form action="{{ route('tasks.store') }}" method="POST" onsubmit="this.querySelector('button[type=submit]').disabled = true;">
+                <form action="{{ route('tasks.store') }}" method="POST" enctype="multipart/form-data" onsubmit="this.querySelector('button[type=submit]').disabled = true;">
                     @csrf
 
                     <div class="mb-3">
@@ -49,6 +49,14 @@
                         <label class="form-label">Deadline <span class="text-danger">*</span></label>
                         <input type="datetime-local" name="deadline" value="{{ old('deadline') }}" class="form-control" required>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">Lampiran File (Opsional)</label>
+                        <input type="file" name="attachment" class="form-control"
+                            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                        <div class="rd-mono mt-1" style="color:var(--rd-text-muted);font-size:11px;">
+                            Format: PDF, DOC, DOCX, JPG, PNG · Maksimal 5 MB
+                        </div>
+                        </div>
 
                     <div class="mb-4">
                         <x-reminder-select />

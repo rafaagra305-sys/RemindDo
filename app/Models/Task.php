@@ -20,6 +20,8 @@ class Task extends Model
         'status',
         'deadline',
         'completed_at',
+        'attachment_path',
+        'attachment_name',
     ];
 
     protected $casts = [
