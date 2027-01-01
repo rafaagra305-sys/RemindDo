@@ -67,13 +67,47 @@
                         <x-reminder-select :reminder="$task->reminder" />
                     </div>
 
+                    <div class="mb-3">
+                        <label class="form-label">Lampiran File (Opsional)</label>
+
+                        @if ($task->attachment_path)
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 px-3 mb-2 rounded-3"
+                                style="background:var(--rd-bg-elevated);border:1px solid var(--rd-border);">
+                                <span class="rd-mono text-truncate" style="max-width:260px;color:var(--rd-text-heading);">
+                                    {{ $task->attachment_name }}
+                                </span>
+                                <div class="d-flex gap-2">
+                                    <a href="{{ route('tasks.attachment.download', $task) }}"
+                                    class="rd-btn-secondary">Unduh</a>
+                                    <button type="submit" form="form-delete-attachment"
+                                            class="btn btn-outline-danger btn-sm">Hapus</button>
+                                </div>
+                            </div>
+                        @endif
+
+                        <input type="file" name="attachment" class="form-control"
+                            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                        <div class="rd-mono mt-1" style="color:var(--rd-text-muted);font-size:11px;">
+                            Kosongkan jika tidak ingin mengganti file. Maksimal 5 MB.
+                        </div>
+                    </div>
+
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-primary">Update Tugas</button>
                         <a href="{{ route('tasks.index') }}" class="btn btn-outline-secondary">Batal</a>
                     </div>
+                    
                 </form>
             </div>
         </div>
     </div>
 </div>
 @endsection
+@if ($task->attachment_path)
+    <form id="form-delete-attachment"
+          action="{{ route('tasks.attachment.destroy', $task) }}"
+          method="POST" class="d-none">
+        @csrf
+        @method('DELETE')
+    </form>
+@endif

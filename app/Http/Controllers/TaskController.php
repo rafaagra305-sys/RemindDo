@@ -208,6 +208,10 @@ class TaskController extends Controller
     public function destroy(Task $task)
     {
         abort_if($task->user_id !== Auth::id(), 403);
+
+        if ($task->attachment_path && Storage::disk('local')->exists($task->attachment_path)) {
+            Storage::disk('local')->delete($task->attachment_path);
+        }
         $task->delete();
 
         return redirect()->route('tasks.index')->with('success', 'Tugas berhasil dihapus!');

@@ -47,4 +47,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/settings/notifications', [NotificationSettingController::class, 'edit'])->name('settings.notifications.edit');
     Route::patch('/settings/notifications', [NotificationSettingController::class, 'update'])->name('settings.notifications.update');
+
+    Route::get('/tasks/{task}/attachment/download', [TaskController::class, 'downloadAttachment'])->name('tasks.attachment.download');
+    Route::delete('/tasks/{task}/attachment', [TaskController::class, 'destroyAttachment'])->name('tasks.attachment.destroy');
 });
