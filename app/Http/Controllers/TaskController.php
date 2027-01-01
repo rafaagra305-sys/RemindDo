@@ -244,4 +244,35 @@ class TaskController extends Controller
 
         return back()->with('success', 'Status tugas diperbarui.');
     }
+
+    public function downloadAttachment(Task $task)
+    {
+        abort_if($task->user_id !== auth()->id(), 403);
+
+        if (! $task->attachment_path || ! Storage::disk('local')->exists($task->attachment_path)) {
+            return back()->with('error', 'File lampiran tidak ditemukan.');
+        }
+
+        return Storage::disk('local')->download(
+            $task->attachment_path,
+            $task->attachment_name ?? basename($task->attachment_path)
+        );
+    }
+
+    public function destroyAttachment(Task $task)
+    {
+        abort_if($task->user_id !== auth()->id(), 403);
+
+        if ($task->attachment_path && Storage::disk('local')->exists($task->attachment_path)) {
+            Storage::disk('local')->delete($task->attachment_path);
+        }
+
+        $task->update([
+            'attachment_path' => null,
+            'attachment_name' => null,
+        ]);
+
+        return back()->with('success', 'Lampiran berhasil dihapus.');
+    }
 }
+

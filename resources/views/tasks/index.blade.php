@@ -122,12 +122,22 @@
                                 @if ($task->description)
                                     <div class="small" style="color:var(--rd-text-muted);">{{ $task->description }}</div>
                                 @endif
+                                @if ($task->attachment_path)
+                                    <div class="mt-1">
+                                        <a href="{{ route('tasks.attachment.download', $task) }}"
+                                           class="rd-badge rd-badge-todo text-decoration-none d-inline-flex align-items-center gap-1"
+                                           title="Unduh {{ $task->attachment_name }}">
+                                            <i data-lucide="paperclip" style="width:12px;height:12px;"></i>
+                                            <span>{{ \Illuminate\Support\Str::limit($task->attachment_name, 26) }}</span>
+                                        </a>
+                                    </div>
+                                @endif
                             </td>
                             <td>
                                 <x-urgency-badge :level="$task->effective_urgency" />
                                 @if ($task->effective_urgency->value !== $task->urgency_level)
                                     <div class="rd-mono mt-1" style="color:var(--rd-text-muted);font-size:10.5px;">
-                                        Naik otomatis (< 24 jam)
+                                        Naik otomatis (&lt; 24 jam)
                                     </div>
                                 @endif
                             </td>
